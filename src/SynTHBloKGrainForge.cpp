@@ -15,12 +15,10 @@ struct SynTHBloKGrainForgeWidget : ModuleWidget {
         setPanel(APP->window->loadSvg(asset::plugin(pluginInstance, "res/SynTHBloKGrainForge.svg")));
         using namespace rack::componentlibrary;
         const float PW = 203.2f;   // 40 HP
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 3.5f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(PW - 3.5f, 3.5f))));
-        // bottom screws (Nov 2026: every module has four, like the hardware)
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 125.f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(PW - 3.5f, 125.f))));
-        GFTitle* title = createWidget<GFTitle>(mm2px(Vec(8.5f, 0.f)));
+        (void)PW;
+        addStdScrews(this);   // polish Nov 29 2026: VCV's screw spots (were 3.5 mm in from each corner)
+        addNztFooter(this);
+        GFTitle* title = createWidget<GFTitle>(mm2px(Vec(11.5f, 0.f)));   // polish: clear of the top-left screw
         title->box.size = mm2px(Vec(60.f, 7.f));
         addChild(title);
 

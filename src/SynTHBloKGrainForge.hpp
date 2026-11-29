@@ -643,11 +643,12 @@ struct GFLabel : TransparentWidget {
     float size = 7.f;
     bool white = false;    // (Nov 26 2026, Nick: GRAIN-FORGE labels white like the other free panels; FORGE FX in the paid modules keeps grey)
     bool header = false;   // FONTS Nov 26: section header 1.22x bold #ececec (false = unchanged look)
+    float spacing = 0.6f;  // polish Nov 29 2026: FORGE FX's 9.6 mm knob columns use 0.25 (AMOUNT|REVERSE touched)
     void draw(const DrawArgs& args) override {
         auto font = uiFont(); if (!font) return;
         nvgFontFaceId(args.vg, font->handle);
         nvgFontSize(args.vg, size);
-        nvgTextLetterSpacing(args.vg, 0.6f);
+        nvgTextLetterSpacing(args.vg, spacing);
         nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
         if (header) {   // FONTS Nov 26: real bold, 1.22x, #ececec (src/BoldFont.hpp)
             drawSectionHeader(args.vg, box.size.x * 0.5f, box.size.y * 0.5f, text.c_str(), size);
@@ -1351,9 +1352,16 @@ static void gfAddPanel(ModuleWidget* mw, SynTHBloKGrainForge* module, float dx, 
     knob(191.f, 86.5f, G::OUT_GAIN_PARAM, "OUTPUT");
 
     if (!jacks) return;
-    const char* jn[9] = {"IN L", "IN R", "CLOCK", "RESET", "OPEN", "GLITCH", "GATE", "OUT L", "OUT R"};
+    const char* jn[9] = {"IN L", "IN R", "CLOCK", "RESET", "OPEN", "GLITCH", "GATE", "L", "R"};
     // (Nick, Nov 26 2026: audio ins and audio outs squeezed into pairs; the 5 control jacks evenly between them)
-    const float jx[9] = {12.f, 24.f, 46.f, 73.75f, 101.5f, 129.25f, 157.f, 179.2f, 191.2f};
+    // (Nov 29 2026) outs at 10 mm on the house output plate, one "L OUT R" caption
+    const float jx[9] = {12.f, 24.f, 46.f, 73.75f, 101.5f, 129.25f, 157.f, 181.2f, 191.2f};
+    {
+        NztOutPlate* pl = createWidget<NztOutPlate>(at(176.18f, 103.8f));
+        pl->box.size = mm2px(Vec(20.04f, 13.9f));
+        mw->addChild(pl);
+        label(186.2f, 106.f, "OUT");
+    }
     for (int i = 0; i < 9; i++) {
         float x = jx[i];
         label(x, 106.f, jn[i]);

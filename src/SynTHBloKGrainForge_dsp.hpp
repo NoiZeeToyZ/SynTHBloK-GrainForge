@@ -315,8 +315,10 @@ struct Robot {
         // syllables: louder input opens the vowel a little
         float lvl = 0.5f * (std::fabs(inL) + std::fabs(inR));
         talkEnv += (lvl - talkEnv) * talkC;
+        if (!std::isfinite(talkEnv)) talkEnv = 0.f;   // a NaN / Inf input must not stick (fuzzer, Nov 28 2026)
         if ((count++ & 31) == 0) {                                 // retune formants every 32 samples
             float v = clampf(vowel + 0.22f * std::tanh(talkEnv * 3.f) - 0.06f, 0.f, 1.f) * 4.f;
+            if (!(v >= 0.f)) v = 0.f;   // NaN VOWEL: (int)NaN would index far outside kVowel
             int a = std::min(3, (int)v); float f = v - a;
             float fk = 0.7f - 0.55f * q;                           // RES sharpens the vowel
             for (int i = 0; i < 3; i++) {
