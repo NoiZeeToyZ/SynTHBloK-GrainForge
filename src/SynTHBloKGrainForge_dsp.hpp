@@ -415,9 +415,9 @@ struct Pulse {
 // repeat), darkened by TONE, soft-clipped, and either goes straight back in or (ROUTE) loops
 // through ROBOT and PULSE first. Only steps whose throw buttons are lit are fed in.
 struct PitchShift {   // two crossfaded taps sweeping a 60 ms window
-    std::vector<float> b; int w = 0, n = 0; float ph = 0.f;
+    std::vector<float> b; int w = 0, n = 0; float ph = 0.f, initSr = 0.f;
     float process(float x, float ratio, float sr) {
-        if (n == 0) { n = (int)(sr * 0.12f); b.assign(n, 0.f); }
+        if (n == 0 || sr != initSr) { n = (int)(sr * 0.12f); b.assign(n, 0.f); w = 0; initSr = sr; }   // (follows the sample rate)
         b[w] = x;
         float win = sr * 0.06f;
         ph += (1.f - ratio) / win; ph -= std::floor(ph);
@@ -427,6 +427,7 @@ struct PitchShift {   // two crossfaded taps sweeping a 60 ms window
             float d = p * win + 4.f;
             float pos = w - d; while (pos < 0) pos += n;
             int i = (int)pos; float f = pos - i;
+            if (i >= n) i -= n;   // a tiny negative pos + n rounds to exactly n in float (RareBreeds #3)
             float s = b[i] + (b[(i + 1) % n] - b[i]) * f;
             out += s * std::sin(float(M_PI) * p);                   // equal-sum crossfade
         }
